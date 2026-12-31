@@ -39,14 +39,14 @@ function showLive(){
  $('roomSend').disabled=!ready;
 }
 function publicView(){
- return {topic:session.topic,participants:Object.values(session.people).map(({ign,rank,online})=>({ign,rank,online})),messages:session.messages.map(({ign,rank,text,topic,time,highlight})=>({ign,rank,text,topic,time,highlight:!!highlight})),decisions:session.decisions};
+ return {sessionName:session.name,topic:session.topic,participants:Object.values(session.people).map(({ign,rank,online})=>({ign,rank,online})),messages:session.messages.map(({ign,rank,text,topic,time,highlight})=>({ign,rank,text,topic,time,highlight:!!highlight})),decisions:session.decisions};
 }
 function safeSend(c,data){try{if(c?.open)c.send(data)}catch{}}
-function broadcast(){if(!host||!session)return;lastView=publicView();const state={topic:lastView.topic,participants:lastView.participants};for(const c of links.values())if(c.joined)safeSend(c,{type:'state',state});render(lastView)}
-function snapshot(c){const view=publicView();safeSend(c,{type:'snapshot',view:{topic:view.topic,participants:view.participants,messages:view.messages.slice(-100)}})}
+function broadcast(){if(!host||!session)return;lastView=publicView();const state={sessionName:lastView.sessionName,topic:lastView.topic,participants:lastView.participants};for(const c of links.values())if(c.joined)safeSend(c,{type:'state',state});render(lastView)}
+function snapshot(c){const view=publicView();safeSend(c,{type:'snapshot',view:{sessionName:view.sessionName,topic:view.topic,participants:view.participants,messages:view.messages.slice(-100)}})}
 function addText(parent,tag,text){const n=document.createElement(tag);n.textContent=text;parent.appendChild(n);return n}
 function render(view){
- const b=byId.get(view.topic);$('roomTopic').textContent=b?b.id+' · '+b.title:'Council discussion';
+ $('roomSessionLabel').textContent=clean(view.sessionName,100)||'Council sitting';const b=byId.get(view.topic);$('roomTopic').textContent=b?b.id+' · '+b.title:'Council discussion';
  $('roomTopicText').textContent=b?b.text:'';
  const list=$('roomRoster');list.replaceChildren();
  if(host&&session){for(const p of Object.values(session.people))addText(list,'li',p.ign+' · '+p.rank+' · '+p.discord+(p.online?'':' (left)'))}
@@ -66,7 +66,7 @@ function markDisconnect(personId){
 }
 function accept(c){
  if(!host||!session||links.size>=80){c.close();return}
- if(links.has(c.peer)){c.close();return}
+ if(c.peer==='host'||links.has(c.peer)){c.close();return}
  links.set(c.peer,c);
  let wait=setTimeout(()=>{if(!c.joined)c.close()},20000);
  let last=0;
@@ -117,7 +117,7 @@ async function start(asHost){
   p.on('error',e=>{if(p!==peer)return;if(!ready)fail(e);else status('Connection warning: '+clean(e.message,160)+'. Export your record before leaving.')});
   p.on('disconnected',()=>{if(p===peer&&ready)status('Signaling disconnected. Existing connections may continue; new joins may fail. Export your record.')});
   if(asHost){
-   session={id:code,started:stamp(),topic:'R.0',people:{host:{...person,online:true}},messages:[],decisions:{}};
+   session={id:code,name:clean($('roomSessionName').value,100)||'Council sitting',started:stamp(),topic:'R.0',people:Object.assign(Object.create(null),{host:{...person,online:true}}),messages:[],decisions:{}};
    p.on('connection',accept);
    p.on('open',()=>{
     if(p!==peer)return;clearTimeout(timeout);ready=true;setBusy(false);$('roomInvite').value=location.origin+location.pathname+'#room/'+code;
@@ -155,7 +155,7 @@ function saveNotes(){
  broadcast();status('Minutes saved for '+session.topic+'.');return true
 }
 function summary(){
- const s=session,lines=['# Council of Rome — draft proceedings summary','','Session opened '+s.started+' (UTC). Exported '+stamp()+'.','This report records discussion and host-entered outcomes. It does not itself promulgate law. Review it before publication.','','## Participants'];
+ const s=session,lines=['# Council of Rome — draft proceedings summary','','Session: '+s.name,'Session opened '+s.started+' (UTC). Exported '+stamp()+'.','This report records discussion and host-entered outcomes. It does not itself promulgate law. Review it before publication.','','## Participants'];
  Object.values(s.people).forEach(p=>lines.push('- '+p.ign+' — '+p.rank));
  lines.push('','## Findings by agenda item');
  let touched=0;
@@ -177,7 +177,7 @@ function summary(){
  }
  if(!touched)lines.push('No decisions or discussions recorded.');
  let remaining=ballotList.filter(b=>!s.decisions[b.id]||['Pending','Deferred','Amended — further vote needed'].includes(s.decisions[b.id].result));
- lines.push('','## Unresolved or unrecorded items',remaining.length+' of '+ballotList.length+' ballot items.',remaining.map(b=>b.id).join(', '),'','## Publication','Review the wording, amendments, tallies and papal decisions before adding confirmed articles to the Decretum. Discord handles and the full transcript are omitted from this public-facing summary.');
+ lines.push('','## Business carried forward',remaining.length+' of '+ballotList.length+' ballot items were unresolved or unrecorded at this sitting. They remain on the standing agenda.',remaining.map(b=>b.id).join(', '),'','## Publication','Review the wording, amendments, tallies and papal decisions before adding confirmed articles to the Decretum. Roster Discord handles and the full transcript are omitted. Review discussion excerpts for any personal details.');
  return lines.join('\n')+'\n'
 }
 function download(name,content,type){
