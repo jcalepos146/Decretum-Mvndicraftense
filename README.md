@@ -4,7 +4,7 @@
 
 Draft III for Mvndicraft roleplay. The four bulls are source material. Bishops vote in council, one vote per bishop. Record the exact wording and tally of each article before submitting it for papal ratification. The site collects no ballots.
 
-Priests aim to lead one Hour from a breviary and give a short homily in place of a simulated Mass.
+Priests aim to lead 15–30 minutes of prayer from a breviary and give a homily of up to 10 minutes in place of a simulated Mass.
 
 ## Maintaining the edition
 
