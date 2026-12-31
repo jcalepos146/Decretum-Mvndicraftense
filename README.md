@@ -1,8 +1,8 @@
 # Council of Rome — Decretum Mvndicraftense
 
-[Open the site](https://jcalepos146.github.io/Decretum-Mvndicraftense/) · [Priest’s guide](https://jcalepos146.github.io/Decretum-Mvndicraftense/#h2) · [Bishops’ guide](https://jcalepos146.github.io/Decretum-Mvndicraftense/#h5) · [Council of Rome agenda](https://jcalepos146.github.io/Decretum-Mvndicraftense/#rome)
+[Open the site](https://jcalepos146.github.io/Decretum-Mvndicraftense/) · [Full catechism](https://jcalepos146.github.io/Decretum-Mvndicraftense/#cat) · [Proposed Pisa canons](https://jcalepos146.github.io/Decretum-Mvndicraftense/#b7) · [Priest’s guide](https://jcalepos146.github.io/Decretum-Mvndicraftense/#h2) · [Bishops’ guide](https://jcalepos146.github.io/Decretum-Mvndicraftense/#h5) · [Council of Rome agenda](https://jcalepos146.github.io/Decretum-Mvndicraftense/#rome)
 
-Draft IV for Mvndicraft roleplay. The four bulls are source material. Bishops vote in council, one vote per bishop. Record the exact wording and tally of each article before submitting it for papal ratification. The site collects no ballots.
+Draft V for Mvndicraft roleplay. The four bulls are source material. Bishops vote in council, one vote per bishop. Record the exact wording and tally of each article before submitting it for papal ratification. The site collects no ballots.
 
 Clergy participate voluntarily in roleplay. No daily prayer, minimum service count or out-of-game devotional practice is required. When they arrange a service, priests aim for 15–30 minutes of prayer and a homily of up to 10 minutes.
 
@@ -20,3 +20,11 @@ The homepage presents the opening procedure and nine standing priorities, organi
 Open the Council of Rome tab and choose “Open a temporary council room.” The host enters a server identity and session name, starts the room and shares its invitation. Guests supply IGN, Discord handle and self-reported church rank. Only the host sees Discord handles in the roster. The room uses PeerJS Cloud for signaling and direct WebRTC data channels. The host must keep the browser tab open; restrictive networks may prevent joining. Anyone possessing the invite can attempt to join. Verify episcopal eligibility manually.
 
 The host chooses an agenda ballot, records the real vote and any amendments, and exports an editable Markdown proceedings summary or a private JSON transcript. The summary includes attendance, recorded decisions, unanswered items and selected or recent discussion remarks. It excludes roster Discord handles. Review before publication. There is no automatic law change, permanent database, authenticated ballot system or automatic AI interpretation. Closing a room discards its in-memory record. Save a reviewed Markdown summary to [the proceedings archive](proceedings/) after the sitting.
+
+## Insular foundation and the proposed Pisa recension
+
+The [Insular Church website](https://github.com/jcalepos146/Insular-Church-of-Mvindicraft/tree/eb80212347d3ad24cbf254298a4e87f5b7074e97) supplies its twelve Canons of Armagh, received creeds and councils, and post-restoration constitution. The archive on this site reproduces the twelve Armagh canons as printed on the source website. The predecessor site has a four-versus-five primacies discrepancy between its HTML and README; this edition leaves the actual roster for confirmation. The referenced Bishops’ Book and original Pisa acts are not present in the source tree.
+
+The twelve proposed Canons of Pisa (PI.1–PI.12) are an editorial adaptation for consideration at Rome. Their separate ballot texts are included in the Council of Rome agenda and linked to their Armagh precedents. They preserve papal primacy, ordinary synodal jurisdiction, episcopal voting at Rome, the liberty of local rites and the four bulls. Neither the name Pisa nor the historical Armagh text implies that the proposed articles have been enacted.
+
+The eight-question introductory catechism is unchanged. The expanded catechism adds 48 questions on faith, grace, the sacraments, the Church, conduct and prayer, with cross-references. The older Insular liturgical books and calendar are archival materials; the current voluntary, existing-breviary prayer guidance and 15–30-minute service target remain in effect as proposals.
