@@ -2,11 +2,17 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const fields=['Present','For','Against','Abstain'];
-const ballotList=[...document.querySelectorAll('.ballot')].map(b=>({id:b.dataset.canon,title:b.querySelector('.ballot-title').textContent,text:b.querySelector('.ballot-text').textContent,group:b.closest('.agenda-card').querySelector('h3').textContent}));
+const ballotList=[...document.querySelectorAll('.ballot')].map(b=>({id:b.dataset.canon,title:b.querySelector('.ballot-title').textContent,text:b.querySelector('.ballot-text').textContent,group:b.closest('.agenda-card').querySelector('h3').textContent,electorate:b.dataset.electorate==='asratu'?'asratu':'bishops'}));
 const byId=new Map(ballotList.map(b=>[b.id,b]));
 const rankList=[...$('roomRank').options].map(o=>o.value).filter(Boolean);
 const select=$('roomBallot');
-ballotList.forEach(b=>select.add(new Option(b.id+' · '+b.title,b.id)));
+const asratu=b=>b?.electorate==='asratu';
+const authority=b=>asratu(b)?'Asratu adherents determine their voting eligibility and adoption procedure. No episcopal vote or papal ratification.':'Catholic council business: voting bishops only; papal ratification for new legislation.';
+for(const [electorate,label] of [['bishops','Catholic council ballots'],['asratu','Asratu Confession — separate votes']]){
+ const group=document.createElement('optgroup');group.label=label;
+ ballotList.filter(b=>b.electorate===electorate).forEach(b=>group.appendChild(new Option(b.id+' · '+b.title,b.id)));
+ select.appendChild(group);
+}
 let libraryPromise,peer=null,conn=null,host=false,session=null,me=null,busy=false,ready=false,links=new Map(),lastView=null,timeout=null;
 const blank=()=>({result:'Pending',papal:'Not recorded',tally:['','','',''],note:''});
 const clean=(s,n)=>typeof s==='string'?s.trim().slice(0,n):'';
@@ -47,7 +53,7 @@ function snapshot(c){const view=publicView();safeSend(c,{type:'snapshot',view:{s
 function addText(parent,tag,text){const n=document.createElement(tag);n.textContent=text;parent.appendChild(n);return n}
 function render(view){
  $('roomSessionLabel').textContent=clean(view.sessionName,100)||'Council sitting';const b=byId.get(view.topic);$('roomTopic').textContent=b?b.id+' · '+b.title:'Council discussion';
- $('roomTopicText').textContent=b?b.text:'';
+ $('roomTopicText').textContent=b?b.text:'';$('roomTopicAuthority').textContent=b?authority(b):'';
  const list=$('roomRoster');list.replaceChildren();
  if(host&&session){for(const p of Object.values(session.people))addText(list,'li',p.ign+' · '+p.rank+' · '+p.discord+(p.online?'':' (left)'))}
  else for(const p of view.participants)addText(list,'li',p.ign+' · '+p.rank+(p.online?'':' (left)'));
@@ -136,8 +142,13 @@ async function start(asHost){
  }catch(e){fail(e)}
 }
 function loadNotes(){
- const d=session.decisions[select.value]||blank();
- $('roomResult').value=d.result;$('roomPapal').value=d.papal;$('roomNote').value=d.note;
+ const b=byId.get(select.value),a=asratu(b),d=session.decisions[select.value]||blank();
+ const results=['Pending',a?'Approved by Asratu voters':'Passed by bishops',a?'Rejected by Asratu voters':'Rejected by bishops','Deferred','Withdrawn','Amended — further vote needed'];
+ $('roomResult').replaceChildren(...results.map(x=>new Option(x,x)));
+ $('roomResultLabel').textContent=a?'Asratu vote result':'Episcopal result';
+ $('roomVoteAuthority').textContent=authority(b);
+ $('roomPapalField').hidden=a;$('roomPapal').disabled=a;
+ $('roomResult').value=d.result;$('roomPapal').value=a?'Not recorded':d.papal;$('roomNote').value=d.note;
  fields.forEach((f,i)=>$('roomT'+f).value=d.tally[i]);
 }
 function currentNotes(){
@@ -163,8 +174,9 @@ function summary(){
   const d=s.decisions[b.id],messages=s.messages.filter(m=>m.topic===b.id);
   if(!d&&!messages.length)continue;touched++;
   lines.push('','### '+b.id+' — '+b.title,'Agenda: '+b.group);
+  if(asratu(b))lines.push('Electorate: Asratu adherents; separate from Catholic canon law.');
   if(d){
-   lines.push('- Episcopal result: '+d.result,'- Papal action: '+d.papal);
+   if(asratu(b))lines.push('- Asratu vote result: '+d.result);else lines.push('- Episcopal result: '+d.result,'- Papal action: '+d.papal);
    if(d.tally.every(x=>x!==''))lines.push('- Tally: '+fields.map((f,i)=>f.toLowerCase()+' '+d.tally[i]).join(', '));
    if(d.note)lines.push('- Host notes or amendment: '+d.note.replace(/\n/g,'\n  '));
   }else lines.push('- No decision recorded.');
@@ -177,7 +189,7 @@ function summary(){
  }
  if(!touched)lines.push('No decisions or discussions recorded.');
  let remaining=ballotList.filter(b=>!s.decisions[b.id]||['Pending','Deferred','Amended — further vote needed'].includes(s.decisions[b.id].result));
- lines.push('','## Business carried forward',remaining.length+' of '+ballotList.length+' ballot items were unresolved or unrecorded at this sitting. They remain on the standing agenda.',remaining.map(b=>b.id).join(', '),'','## Publication','Review the wording, amendments, tallies and papal decisions before adding confirmed articles to the Decretum. Roster Discord handles and the full transcript are omitted. Review discussion excerpts for any personal details.');
+ lines.push('','## Business carried forward',remaining.length+' of '+ballotList.length+' ballot items were unresolved or unrecorded at this sitting. They remain on the standing agenda.',remaining.map(b=>b.id).join(', '),'','## Publication','Review the wording, amendments, tallies and papal decisions before adding confirmed Catholic articles to the Decretum. Asratu propositions are separately adopted, if at all, by their own adherents. Roster Discord handles and the full transcript are omitted. Review discussion excerpts for any personal details.');
  return lines.join('\n')+'\n'
 }
 function download(name,content,type){
